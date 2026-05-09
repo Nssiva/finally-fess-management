@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FeeFlow - College Fee Management</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js - LOAD THIS FIRST -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>">
+    <link rel="icon"  href="icon.jpeg">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fas fa-graduation-cap"></i>
+            FeeFlow
+        </div>
+        <ul class="nav-menu">
+            <li><a href="#home" class="nav-link"><i class="fas fa-home"></i> Home</a></li>
+            <li><a href="#dashboard" class="nav-link"><i class="fas fa-chart-dashboard"></i> Dashboard</a></li>
+            <li><a href="#add" class="nav-link"><i class="fas fa-user-plus"></i> Add Student</a></li>
+            <li><a href="#profile" class="nav-link"><i class="fas fa-user-circle"></i> Profile</a></li>
+            <li><a href="#receipts" class="nav-link"><i class="fas fa-receipt"></i> Receipts</a></li>
+            <li><a href="#reports" class="nav-link"><i class="fas fa-file-export"></i> Reports</a></li>
+        </ul>
+        <div class="nav-controls">
+            <!-- Sound Toggle Button -->
+            <button class="sound-toggle" id="soundToggle" onclick="toggleSound()">
+                <i class="fas fa-volume-up"></i>
+            </button>
+            <!-- Dark Mode Toggle Button -->
+            <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">
+                <i class="fas fa-moon"></i>
+            </button>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ========== LOGIN PAGE ========== -->
+    <div id="login" class="page active">
+        <div class="login-container">
+            <div class="login-card">
+                <div class="login-header">
+                    <div class="login-logo">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <h2>Welcome to FeeFlow</h2>
+                    <p>Sign in to continue</p>
+                </div>
+                
+                <div class="user-type-indicator">
+                    <div class="user-type-btn active" onclick="setUserType('student')">
+                        <i class="fas fa-user-graduate"></i> Student
+                    </div>
+                    <div class="user-type-btn" onclick="setUserType('admin')">
+                        <i class="fas fa-user-shield"></i> Admin
+                    </div>
+                </div>
+                <input type="hidden" id="userType" value="student">
+                
+                <form id="loginForm" class="login-form">
+                    <div class="form-group">
+                        <label for="loginUsername">
+                            <i class="fas fa-user"></i> Username
+                        </label>
+                        <input type="text" id="loginUsername" placeholder="Enter username" autocomplete="username">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="loginPassword">
+                            <i class="fas fa-lock"></i> Password
+                        </label>
+                        <div class="password-input-wrapper">
+                            <input type="password" id="loginPassword" placeholder="Enter password" required autocomplete="current-password">
+                            <button type="button" class="password-toggle" onclick="togglePasswordVisibility('loginPassword')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-options">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="rememberMe">
+                            <span class="checkmark"></span>
+                            Remember me
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="login-btn">
+                        <i class="fas fa-sign-in-alt"></i> Sign In
+                    </button>
+                </form>
+                
+                <div class="demo-credentials">
+                    <p><strong>🔐 Admin Login:</strong> Admin / 774488</p>
+                    <p><strong>👨‍🎓 Student Login:</strong> Any username / Your Register Number</p>
+                    <p style="color: #e74c3c; font-size: 0.9rem;">⚠️ Password is VERY important!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== HOME PAGE ========== -->
+    <div id="home" class="page">
+        <div class="container">
+            <div class="hero-section">
+                <h1>FEEFLOW-A COLLEGE FEE MANAGMENT SYSTEM </h1>
+                <h2>Fee Management System</h2>
+                <p>Complete solution for managing student fees, receipts, and reports</p>
+                <div class="hero-buttons">
+                    <button class="btn-primary" onclick="showPage('dashboard')">
+                        <i class="fas fa-chart-line"></i> Go to Dashboard
+                    </button>
+                    <button class="btn-secondary" onclick="showPage('add')">
+                        <i class="fas fa-user-plus"></i> Add Student
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== DASHBOARD PAGE ========== -->
+    <div id="dashboard" class="page">
+        <div class="container">
+            <h1 class="dashboard-title">
+                <i class="fas fa-chart-line"></i> 
+                Dashboard Overview
+            </h1>
+            
+            <!-- Stats Cards -->
+            <div class="stats-grid-modern" id="statsGrid">
+                <!-- Stats will be populated by JS -->
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-grid-modern">
+                <!-- Payment Status Chart -->
+                <div class="chart-card-modern">
+                    <div class="chart-header">
+                        <h3>
+                            <i class="fas fa-chart-pie" style="color: #667eea;"></i>
+                            Payment Status
+                        </h3>
+                        <span class="chart-badge">Distribution</span>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Department Collections Chart -->
+                <div class="chart-card-modern">
+                    <div class="chart-header">
+                        <h3>
+                            <i class="fas fa-chart-bar" style="color: #e74c3c;"></i>
+                            Department Collections
+                        </h3>
+                        <span class="chart-badge">Revenue</span>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="deptChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Monthly Collection Chart -->
+                <div class="chart-card-modern">
+                    <div class="chart-header">
+                        <h3>
+                            <i class="fas fa-chart-line" style="color: #9b59b6;"></i>
+                            Monthly Collection
+                        </h3>
+                        <span class="chart-badge">Trend</span>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="monthlyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Transactions -->
+            <div class="recent-activity">
+                <div class="activity-header">
+                    <h3><i class="fas fa-history"></i> Recent Transactions</h3>
+                    <a href="#" onclick="showPage('reports'); return false;" class="view-all">
+                        View All <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="activity-table" id="recentActivity">
+                    <!-- Table will be populated by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== ADD STUDENT PAGE ========== -->
+    <div id="add" class="page">
+        <div class="container">
+            <h1 class="dashboard-title">
+                <i class="fas fa-user-plus"></i>
+                Add New Student
+            </h1>
+
+            <div class="add-student-container">
+                <!-- Form Section -->
+                <div class="form-card">
+                    <div class="form-header">
+                        <h3><i class="fas fa-graduation-cap"></i> Student Information</h3>
+                        <span class="form-badge">New Entry</span>
+                    </div>
+
+                    <form id="studentForm" class="enhanced-form">
+                        <!-- Personal Details -->
+                        <div class="form-section">
+                            <h4><i class="fas fa-user"></i> Personal Details</h4>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label><i class="fas fa-user-tag"></i> Full Name *</label>
+                                    <input type="text" id="name" placeholder="Enter student's full name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="fas fa-id-card"></i> Register Number *</label>
+                                    <input type="text" id="regno" placeholder="e.g., 2024001" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Academic Details -->
+                        <div class="form-section">
+                            <h4><i class="fas fa-book-open"></i> Academic Details</h4>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label><i class="fas fa-building"></i> Department *</label>
+                                    <select id="department" required>
+                                        <option value="">Select Department</option>
+                                        <option value="Computer Science">Computer Science</option>
+                                        <option value="Mathematics">Mathematics</option>
+                                        <option value="Physics">Physics</option>
+                                        <option value="Chemistry">Chemistry</option>
+                                        <option value="English">English</option>
+                                        <option value="Commerce">Commerce</option>
+                                        <option value="Economics">Economics</option>
+                                        <option value="History">History</option>
+                                        <option value="Tamil">Tamil</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="fas fa-calendar-alt"></i> Year *</label>
+                                    <select id="year" required>
+                                        <option value="">Select Year</option>
+                                        <option value="I Year">I Year</option>
+                                        <option value="II Year">II Year</option>
+                                        <option value="III Year">III Year</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label><i class="fas fa-clock"></i> Semester</label>
+                                    <select id="semester">
+                                        <option value="">Select Semester</option>
+                                        <option value="Odd">Odd Semester</option>
+                                        <option value="Even">Even Semester</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="fas fa-hashtag"></i> Batch</label>
+                                    <input type="text" id="batch" placeholder="e.g., 2024-2027">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Contact Details -->
+                        <div class="form-section">
+                            <h4><i class="fas fa-address-book"></i> Contact Details</h4>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label><i class="fas fa-phone"></i> Phone Number</label>
+                                    <input type="tel" id="phone" placeholder="Enter 10 digit number">
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="fas fa-envelope"></i> Email</label>
+                                    <input type="email" id="email" placeholder="student@example.com">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label><i class="fas fa-map-marker-alt"></i> Address</label>
+                                    <input type="text" id="address" placeholder="Enter address">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Fee Details -->
+                        <div class="form-section">
+                            <h4><i class="fas fa-rupee-sign"></i> Fee Details</h4>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label><i class="fas fa-money-bill"></i> Total Fee (₹) *</label>
+                                    <input type="number" id="total" placeholder="Enter total fee" min="0" step="100" required>
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="fas fa-credit-card"></i> Paid Amount (₹) *</label>
+                                    <input type="number" id="paid" placeholder="Enter paid amount" min="0" step="100" required>
+                                </div>
+                            </div>
+                            
+                            <!-- Live Balance Calculator -->
+                            <div class="balance-preview" id="balancePreview">
+                                <div class="balance-item">
+                                    <span>Total Fee:</span>
+                                    <span class="balance-amount" id="displayTotal">₹0</span>
+                                </div>
+                                <div class="balance-item">
+                                    <span>Paid Amount:</span>
+                                    <span class="balance-amount" id="displayPaid">₹0</span>
+                                </div>
+                                <div class="balance-item balance-due">
+                                    <span>Balance Due:</span>
+                                    <span class="balance-amount" id="displayBalance">₹0</span>
+                                </div>
+                                <div class="balance-item">
+                                    <span>Status:</span>
+                                    <span class="status-badge" id="displayStatus">Pending</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="form-actions">
+                            <button type="button" class="btn-reset" onclick="resetForm()">
+                                <i class="fas fa-undo"></i> Reset
+                            </button>
+                            <button type="submit" class="btn-submit">
+                                <i class="fas fa-save"></i> Save Student
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Quick Stats Sidebar -->
+                <div class="stats-sidebar">
+                    <div class="stats-card">
+                        <h4><i class="fas fa-chart-simple"></i> Quick Stats</h4>
+                        <div class="stat-item">
+                            <span>Total Students</span>
+                            <strong id="quickTotal">0</strong>
+                        </div>
+                        <div class="stat-item">
+                            <span>Today's Additions</span>
+                            <strong id="quickToday">0</strong>
+                        </div>
+                        <div class="stat-item">
+                            <span>Paid Students</span>
+                            <strong id="quickPaid">0</strong>
+                        </div>
+                    </div>
+
+                    <div class="tips-card">
+                        <h4><i class="fas fa-lightbulb"></i> Quick Tips</h4>
+                        <ul>
+                            <li>Register number must be unique</li>
+                            <li>Phone number should be 10 digits</li>
+                            <li>Balance auto-calculates</li>
+                            <li>Status updates automatically</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Students Table -->
+            <div class="recent-students-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-clock"></i> Recently Added Students</h3>
+                    <a href="#reports" class="view-link" onclick="showPage('reports'); return false;">
+                        View All <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="table-container">
+                    <table class="recent-table" id="recentStudentsTable">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Reg No</th>
+                                <th>Department</th>
+                                <th>Year</th>
+                                <th>Total</th>
+                                <th>Paid</th>
+                                <th>Balance</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentStudentsBody">
+                            <!-- Populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== STUDENT PROFILE VIEW PAGE (FOR STUDENTS) ========== -->
+    <div id="student-profile-view" class="page">
+        <div class="container">
+            <div class="profile-header">
+                <h1 class="dashboard-title">
+                    <i class="fas fa-user-circle"></i> My Profile
+                </h1>
+            </div>
+            <div class="profile-container" id="studentProfileContent">
+                <div class="profile-loading">
+                    <div class="loading-spinner"></div>
+                    <p>Loading your profile...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== ADMIN STUDENT PROFILE PAGE ========== -->
+    <div id="profile" class="page">
+        <div class="container">
+            <div class="profile-header">
+                <button class="btn-back" onclick="showPage('add')">
+                    <i class="fas fa-arrow-left"></i> Back to Students
+                </button>
+                <h1 class="dashboard-title">
+                    <i class="fas fa-user-circle"></i> 
+                    Student Profile
+                </h1>
+            </div>
+            <div class="profile-container" id="profileContent">
+                <div class="profile-loading">
+                    <div class="loading-spinner"></div>
+                    <p>Select a student to view profile</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== RECEIPTS PAGE ========== -->
+    <div id="receipts" class="page">
+        <div class="container">
+            <h1 class="dashboard-title">
+                <i class="fas fa-receipt"></i>
+                Receipt Generator
+            </h1>
+
+            <!-- Search and Filter -->
+            <div class="receipt-controls">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="receiptSearch" placeholder="Search by name or register number...">
+                </div>
+                <div class="filter-box">
+                    <select id="receiptStatus">
+                        <option value="">All Status</option>
+                        <option value="Paid">Paid Only</option>
+                        <option value="Pending">Pending Only</option>
+                    </select>
+                    <button class="btn-refresh" onclick="loadReceipts()">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Students List for Receipts -->
+            <div class="receipts-grid" id="receiptsGrid">
+                <!-- Receipt cards will be populated here -->
+                <div class="no-data">
+                    <i class="fas fa-receipt"></i>
+                    <h3>Loading receipts...</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== REPORTS PAGE ========== -->
+    <div id="reports" class="page">
+        <div class="container">
+            <h1 class="dashboard-title">
+                <i class="fas fa-search"></i>
+                Search & Reports
+            </h1>
+
+            <!-- Advanced Search Panel -->
+            <div class="search-panel">
+                <div class="search-header">
+                    <h3><i class="fas fa-filter"></i> Filter Students</h3>
+                    <button class="btn-clear" onclick="clearAllFilters()">
+                        <i class="fas fa-times"></i> Clear All
+                    </button>
+                </div>
+
+                <div class="search-grid">
+                    <!-- Search by text -->
+                    <div class="search-box-large">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="globalSearch" placeholder="Search by name, register number, department...">
+                    </div>
+
+                    <!-- Filter Row 1 -->
+                    <div class="filter-row">
+                        <div class="filter-group">
+                            <label><i class="fas fa-building"></i> Department</label>
+                            <select id="filterDepartment">
+                                <option value="all">All Departments</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label><i class="fas fa-calendar-alt"></i> Year</label>
+                            <select id="filterYear">
+                                <option value="all">All Years</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label><i class="fas fa-tag"></i> Status</label>
+                            <select id="filterStatus">
+                                <option value="all">All Status</option>
+                                <option value="Paid">Paid Only</option>
+                                <option value="Pending">Pending Only</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Filter Row 2 -->
+                    <div class="filter-row">
+                        <div class="filter-group">
+                            <label><i class="fas fa-rupee-sign"></i> Min Amount</label>
+                            <input type="number" id="minAmount" placeholder="Min ₹" min="0">
+                        </div>
+
+                        <div class="filter-group">
+                            <label><i class="fas fa-rupee-sign"></i> Max Amount</label>
+                            <input type="number" id="maxAmount" placeholder="Max ₹" min="0">
+                        </div>
+
+                        <div class="filter-group">
+                            <label><i class="fas fa-sort"></i> Sort By</label>
+                            <select id="sortBy">
+                                <option value="name">Name (A-Z)</option>
+                                <option value="nameDesc">Name (Z-A)</option>
+                                <option value="date">Newest First</option>
+                                <option value="dateDesc">Oldest First</option>
+                                <option value="amount">Amount (Low-High)</option>
+                                <option value="amountDesc">Amount (High-Low)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Filters Tags -->
+                <div class="active-filters" id="activeFilters">
+                    <!-- Active filter tags will appear here -->
+                </div>
+            </div>
+
+            <!-- Results Summary -->
+            <div class="results-summary" id="resultsSummary">
+                <!-- Results count will appear here -->
+            </div>
+
+            <!-- Results Table -->
+            <div class="table-container">
+                <table class="reports-table" id="reportsTable">
+                    <thead>
+                        <tr>
+                            <th onclick="sortTable('name')">Student <i class="fas fa-sort"></i></th>
+                            <th onclick="sortTable('regno')">Register No <i class="fas fa-sort"></i></th>
+                            <th onclick="sortTable('department')">Department <i class="fas fa-sort"></i></th>
+                            <th onclick="sortTable('year')">Year <i class="fas fa-sort"></i></th>
+                            <th onclick="sortTable('total')">Total Fee <i class="fas fa-sort"></i></th>
+                            <th onclick="sortTable('paid')">Paid <i class="fas fa-sort"></i></th>
+                            <th onclick="sortTable('balance')">Balance <i class="fas fa-sort"></i></th>
+                            <th onclick="sortTable('status')">Status <i class="fas fa-sort"></i></th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportsTableBody">
+                        <!-- Data will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination" id="pagination">
+                <!-- Pagination will appear here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <button class="fab" onclick="scrollToTop()" data-tooltip="Go to top">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <!-- Chart Debug Script -->
+    <script>
+        // Debug function to check if charts are loading
+        function checkCharts() {
+            console.log('Checking charts...');
+            console.log('Chart.js loaded:', typeof Chart !== 'undefined');
+            console.log('Status canvas:', document.getElementById('statusChart'));
+            console.log('Dept canvas:', document.getElementById('deptChart'));
+            console.log('Monthly canvas:', document.getElementById('monthlyChart'));
+            
+            if (typeof Chart !== 'undefined') {
+                console.log('Chart.js version:', Chart.version);
+            }
+        }
+        
+        // Run check after page loads
+        window.addEventListener('load', checkCharts);
+    </script>
+
+    <!-- Main Script -->
+    <script src="script.js"></script>
+    
+    <!-- Utility Scripts -->
+    <script>
+        // Scroll to top functionality
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Show/hide FAB based on scroll
+        window.addEventListener('scroll', function() {
+            const fab = document.querySelector('.fab');
+            if (fab) {
+                if (window.scrollY > 500) {
+                    fab.style.display = 'flex';
+                } else {
+                    fab.style.display = 'none';
+                }
+            }
+        });
+
+        // Mobile menu toggle
+        document.querySelector('.hamburger')?.addEventListener('click', function() {
+            document.querySelector('.nav-menu').classList.toggle('active');
+            this.classList.toggle('active');
+        });
+
+        // Force chart refresh when dashboard becomes visible
+        document.querySelector('a[href="#dashboard"]')?.addEventListener('click', function() {
+            setTimeout(() => {
+                if (typeof loadCharts === 'function' && window.userRole !== 'student') {
+                    loadCharts();
+                }
+            }, 300);
+        });
+    </script>
+</body>
+</html>
